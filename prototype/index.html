@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiet Pager — Alert Storm Collapse Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <div class="brand-badge">Quiet Pager</div>
+      <span class="brand-sub">Alert Storm Collapse · Concept</span>
+    </div>
+
+    <div class="topbar-center" role="tablist" aria-label="Workspace mode">
+      <button id="btn-mode-board" class="btn btn-mode is-active" type="button" role="tab" aria-selected="true">Board</button>
+      <button id="btn-mode-play" class="btn btn-mode" type="button" role="tab" aria-selected="false">Play</button>
+    </div>
+
+    <div class="topbar-right">
+      <button id="btn-hints" class="btn btn-toggle is-on" type="button" aria-pressed="true">Hints: On</button>
+      <button id="btn-back" class="btn btn-control" type="button" title="Previous screen (Left arrow)">← Back</button>
+      <button id="btn-reset" class="btn btn-control" type="button" title="Reset prototype state to s01">Reset</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- PLAY MODE -->
+    <section id="play-view" class="play-view is-hidden" aria-label="Interactive prototype player">
+      <aside class="side-panel left-panel" aria-label="Flow steps and screen rationale">
+        <div class="panel-box">
+          <div class="panel-label">FLOW STEPS (← / → KEYS)</div>
+          <ol id="flow-steps" class="flow-steps"></ol>
+        </div>
+
+        <div class="panel-box note-box">
+          <div class="panel-label">WHY THIS SCREEN EXISTS</div>
+          <p id="screen-note" class="screen-note"></p>
+        </div>
+      </aside>
+
+      <div class="phone-stage" id="phone-stage">
+        <div class="phone-scaler" id="phone-scaler">
+          <div class="phone-frame" id="play-phone" aria-live="polite">
+            <div class="status-bar">
+              <span class="status-time" id="status-bar-time">02:14</span>
+              <div class="dynamic-island" aria-hidden="true"></div>
+              <span class="status-right">5G · 84%</span>
+            </div>
+            <div class="phone-viewport" id="play-viewport"></div>
+            <div class="home-indicator-bar">
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-panel right-panel" aria-label="Live prototype state">
+        <div class="panel-box">
+          <div class="panel-label">WHAT'S HAPPENING</div>
+          <div id="state-log" class="state-log"></div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-label">SHARED STATE</div>
+          <dl id="state-table" class="state-table"></dl>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-label">KEYBOARD &amp; DEMO NOTES</div>
+          <p class="mono-small">
+            ← / → step through screens.<br />
+            Numbers marked "illustrative" are sample data, not real telemetry.
+          </p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- BOARD MODE -->
+    <section id="board-view" class="board-view" aria-label="All screens flow board">
+      <div class="board-toolbar">
+        <div class="board-pm-story" aria-label="Product story chapters">
+          <span class="story-label">PM Story:</span>
+          <button class="story-pill is-active" type="button" data-focus-group="storm">1 · 2am Storm (01)</button>
+          <button class="story-pill" type="button" data-focus-group="collapse">2 · Collapse &amp; Explain (02–04)</button>
+          <button class="story-pill" type="button" data-focus-group="act">3 · Act Once &amp; Feedback (05–09)</button>
+          <button id="btn-pm-brief" class="story-pill" type="button" aria-expanded="false">PM Brief</button>
+        </div>
+        <div class="board-toolbar-right">
+          <span class="mono-small board-hint-text">Drag phones to move · Drag canvas to pan · Scroll to zoom</span>
+          <button id="btn-reset-layout" class="board-tool-btn" type="button" title="Restore default screen positions">Reset layout</button>
+          <button id="btn-walkthrough" class="board-tool-btn is-accent" type="button" title="Step through the flow in Play mode">Start walkthrough →</button>
+        </div>
+      </div>
+
+      <div id="pm-brief-drawer" class="pm-brief-drawer is-hidden" role="region" aria-label="Product manager 15-second brief">
+        <div class="pm-brief-grid">
+          <div><strong>Problem:</strong> 1 outage triggers 47 pages in 7 min; engineers mute PagerDuty from fatigue.</div>
+          <div><strong>Bet:</strong> Collapse storm into 1 incident + show root cause &amp; 3 signals so Maya trusts acting once.</div>
+          <div><strong>Guardrail:</strong> New services &amp; split-out alerts always break through; settings stay transparent.</div>
+        </div>
+      </div>
+
+      <div id="board-viewport" class="board-viewport">
+        <div id="board-sizer" class="board-sizer">
+          <div id="board-canvas" class="board-canvas">
+            <svg id="board-grid-bg" class="board-grid-bg" width="100%" height="100%" aria-hidden="true">
+              <defs>
+                <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <rect x="0" y="0" width="24" height="24" fill="#ECECEE" />
+                  <circle cx="12" cy="12" r="1.25" fill="#CFCFD4" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#dot-grid)" />
+            </svg>
+            <svg id="board-arrows" class="board-arrows" aria-hidden="true"></svg>
+            <div id="board-frames" class="board-frames"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOATING HORIZONTAL NAV & ZOOM HUD -->
+      <div class="board-hud" aria-label="Canvas navigation and zoom controls">
+        <button id="btn-pan-left" class="hud-btn" type="button" title="Scroll left" aria-label="Scroll board left">‹</button>
+        <div class="hud-scroll-wrap" title="Drag to scroll left or right across the board">
+          <input id="board-h-slider" class="hud-slider" type="range" min="0" max="1000" value="0" aria-label="Horizontal board scroll" />
+        </div>
+        <button id="btn-pan-right" class="hud-btn" type="button" title="Scroll right" aria-label="Scroll board right">›</button>
+        <span class="hud-sep" aria-hidden="true"></span>
+        <button id="btn-zoom-out" class="hud-btn" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+        <span id="zoom-readout" class="hud-zoom-label">65%</span>
+        <button id="btn-zoom-in" class="hud-btn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+        <button id="btn-zoom-fit" class="hud-btn hud-btn-wide" type="button" title="Fit all 9 screens in view">Fit</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
