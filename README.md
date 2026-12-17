@@ -80,7 +80,8 @@ quiet-pager-concept/
 I (Ananda Jana) defined the problem, user personas, 9-screen flow, scope boundaries, and product documents. AI coding tools were used to help build the interactive HTML/CSS/JS prototype and draft the supporting documents, and the visual style was inspired by modern mobile UI trends rather than an original visual identity. 
 
 ## About me
-Ananda Jana — `[TO FILL: year, school, LinkedIn link]`
+Ananda Jana 
+Student at IISER TVM , School of Data Science
 
 ---
 *Concept project for learning and portfolio purposes.*
