@@ -71,4 +71,4 @@ A tool that acts on someone's behalf has to show its reasoning and make mistakes
 
 ---
 
-*Concept project for learning and portfolio purposes. Visual style inspired by modern mobile UI trends.*
+*Concept project for learning. Visual style inspired by modern mobile UI trends.*
