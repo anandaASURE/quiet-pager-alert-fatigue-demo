@@ -1,50 +1,74 @@
-# Case Study — Quiet Pager (Concept Project)
+# Quiet Pager: Case Study
 
-*Concept project, not shipped, no real users. All telemetry numbers inside the prototype are illustrative.*
+*A concept project. Not shipped, no real users. The numbers inside the prototype are made-up sample data.*
 
-## Context
-I am a 3rd-year student building a PM internship portfolio. I wanted a technical B2B developer-tool concept where the hardest problem is not adding UI, but earning user trust when software automates a high-stakes decision.
 
-## Problem
-During a production outage, one failing dependency (such as a primary database) cascades into errors across downstream APIs and workers. An on-call engineer woken at 2am gets hit by dozens of stacked notifications across multiple services. Over time, repeated pages for one root issue cause alert fatigue `[ASSUMPTION: many engineers mute notifications or react slower after multi-page nights]`.
-
-## What I'd Build
-**Alert Storm Collapse** inside Quiet Pager (`s01`–`s09`):
-- Collapses cascading alerts into one incident card (`INC-1042`) while leaving unrelated alerts (`batch-03`) separate (`s02`).
-- Shows a likely root cause, a calibrated confidence label (`Medium 68%`, illustrative), and 3 inspectable evidence signals (`s04`).
-- Lets the engineer act once (`Ack + mute repeats 30 min` on `s05`) with a clear promise: **new services still page you** (`s06`).
-- Includes a 1-tap `Split` sheet (`s09`) for misgrouped alerts, a lightweight accuracy rating (`s07`), and transparent settings (`s08`).
-
-## Key Decisions
-1. **Explainable root cause + 3 signals over silent grouping:** Engineers refuse to trust black-box suppression at 2am.
-2. **New-service bypass ON by default:** Safety beats maximum silence; missing a second P1 outage is worse than getting one extra page.
-3. **Out-of-scope discipline:** Kept `History` and `Open runbook` as safe dead stubs so the prototype tests only the collapse-and-act loop.
-
-## How I'd Measure It
-- **North Star:** Actionable Pages per Outage (`Total wake-up pages / Distinct outages`), paired with a **Missed/Delayed P1 Rate** guardrail and a **Split Override Rate** check.
-- **Validation:** Team-week cluster A/B test comparing standard per-alert paging against Alert Storm Collapse (`docs/metrics-and-experiment.md`).
-
-## What I'd Do Next
-1. Run 5–8 non-leading interviews using `docs/research-plan.md` to fill in real baseline storm patterns.
-2. Test `s04` (Why grouped) and `s09` (Split) with on-call engineers to see whether 3 signals are enough to tap `Ack + mute` confidently.
-3. Tune the default grouping window (`30s` vs `90s` vs `5m`) using shadow-mode incident logs before enabling live muting.
-
-## What I Learned
-Designing developer tools taught me that automation fails when users cannot see why it acted or undo it fast. Even a simple confidence pill plus a `Split` button matters more than trying to look 99% smart.
+Live demo:[GitHub Pages link](https://anandaasure.github.io/quiet-pager-alert-fatigue-demo) | [PRD](docs/Quiet-Pager-PRD.docx) | [User guide](docs/USER-GUIDE.md) | [Case study](docs/case-study.md)
 
 ---
 
-## Resume Bullets (Concept Project)
-- Designed **Quiet Pager**, a 9-screen interactive mobile concept (`HTML/CSS/JS`) for Alert Storm Collapse that groups cascading outage alerts into one root-cause incident while keeping unrelated services unmuted (`[TO FILL: link to live demo]`).
-- Authored a 13-section PRD, decision log, and cluster A/B experiment plan targeting **Actionable Pages per Outage**, with safety guardrails for delayed P1s and split overrides (`[TO FILL: outcomes after user testing with N engineers]`).
-- Defined explainable grouping UX (3 evidence signals, conservative confidence meter, and 1-tap `Split` sheet) to address on-call trust blockers `[TO FILL: validation findings from interviews]`.
+## Why I picked this
 
-## 60-Second Interview Pitch
-"At 2am, one database slowdown can break five microservices and wake an engineer with 40+ alerts for a single problem. Most people either suffer through the noise or mute alerts blindly and risk missing a second outage. For my concept project Quiet Pager, I designed Alert Storm Collapse: it bundles related alerts into one incident card, shows the likely root cause with three plain evidence signals so the engineer trusts it, and lets them mute repeats in one tap while guaranteeing that any new service still pages them. I built a clickable 9-screen prototype that runs locally with no backend, wrote a full PRD with explicit non-goals like excluding runbooks, and designed a team-level experiment around Actionable Pages per Outage with a zero-missed-P1 guardrail."
+I'm a third-year student. I've built apps, but I've never run one in production or carried a pager. I picked this problem on purpose, to see whether I could work on something outside my own experience. The honest way to do that was to read first, design second, and treat my conclusions as guesses until I could test them.
 
-## 5 Likely Interview Questions & Answer Skeletons
-1. **Why not mute everything after Ack?** -> Missing a second unrelated P1 outage is an asymmetric catastrophic risk; keeping new services unmuted protects safety even if it costs an occasional extra page.
-2. **How did you decide what to cut from v1?** -> Runbooks and historical search already live on laptops/wikis; the core hypothesis to prove first is whether engineers trust mobile grouping at 2am.
-3. **What if the grouping model is wrong?** -> `s04` caps confidence honestly, shows 3 raw timestamp/history signals, and links directly to `s09` (`Split`) in one tap; Split rate doubles as a guardrail metric.
-4. **Why cluster-randomize by team-week instead of user-level A/B?** -> On-call rotations hand off incidents across teammates; user-level splitting would cause cross-contamination on the same outage.
-5. **What is your biggest assumption right now?** -> That 90 seconds is a sensible default storm window and that engineers at 2:30am will tap a 1-word accuracy check (`s07`) without skipping it.
+## How I learned about the problem
+
+I started with public material instead of guessing:
+
+- Google's free SRE book, mainly the chapters on being on-call and on monitoring.
+- Public outage postmortems from companies that publish them.
+- Conference talks and engineering write-ups about on-call and alert fatigue.
+- Forum threads from engineers describing their own on-call weeks. I treated these as stories, not proof.
+
+What I haven't done: been paged at 3am, or seen a real on-call setup from the inside. Everything below is a hypothesis.
+
+## The problem
+
+Software systems depend on each other. When one part fails, the parts that rely on it often fail too, and each can send its own alert. One real problem can turn into dozens of notifications.
+
+My hypothesis is that this wears people down. Being woken up again and again for the same issue makes it tempting to mute or ignore alerts, and that is dangerous when a different, real problem arrives. I'd want to confirm this with people who have been on-call before I'd call it a fact.
+
+## The idea
+
+Quiet Pager is a mobile concept app with one feature, **Alert Storm Collapse**.
+
+- Related alerts are grouped into a single incident. Unrelated alerts stay separate.
+- The app shows its best guess at the cause, a confidence level, and three pieces of evidence, so the engineer can judge whether to trust it.
+- One tap acknowledges the incident and mutes repeats for 30 minutes. Any new service still pages you.
+- If the grouping looks wrong, a Split option pulls alerts out. After the incident, the engineer rates whether the grouping was right.
+
+The demo walks through the whole story in nine screens, from a loud lock screen with dozens of alerts to a calm inbox with one incident.
+
+## Decisions I made
+
+**Show the reasoning, not just the answer.** An app that silences alerts for you is asking for trust. My guess is that people trust what they can inspect, so the app shows its cause, confidence and evidence. I haven't tested this.
+
+**New services still page you.** Muting too aggressively could hide a second, unrelated outage. The cost is an occasional extra page. I chose safety over quiet, but I don't know where real engineers would draw that line.
+
+**Keep the scope small.** History and runbooks are left out on purpose. I wanted the prototype to test one loop only: collapse the alerts, then act once.
+
+## How I'd measure it
+
+- **Main metric:** pages that wake someone up per real outage. Lower is better, up to a point.
+- **Safety checks:** missed or delayed high-priority alerts must not go up, and the rate of Split taps shows how often grouping is wrong.
+- **Experiment idea:** compare teams on normal paging against teams using grouping, randomized by team rather than by person, because on-call duty gets handed between people. Details are in the [metrics doc](docs/metrics-and-experiment.md).
+
+## What I'm unsure about
+
+- Whether three evidence rows are enough for someone to trust the grouping half-asleep.
+- Whether a 90-second grouping window is a sensible default. Right now it's a guess.
+- Whether engineers would actually rate the grouping after an incident, or skip it.
+
+## What I'd do next
+
+1. Talk to people who have been on-call, using the [research plan](docs/research-plan.md).
+2. Show them the Why grouped and Split screens and watch where they hesitate.
+3. Revise the defaults based on what I hear.
+
+## What I learned so far
+
+A tool that acts on someone's behalf has to show its reasoning and make mistakes easy to undo. The part I trust least is my own assumptions about on-call life, which is why the next step is talking to people who live it.
+
+---
+
+*Concept project for learning and portfolio purposes. Visual style inspired by modern mobile UI trends.*
