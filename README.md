@@ -3,7 +3,7 @@ A concept mobile app that turns an alert storm into one incident.
 
 > **Concept project.** Not a shipped product. No real users, no backend, all data is made up.
 
-Live demo: `[TO FILL: GitHub Pages link]` | [PRD](docs/Quiet-Pager-PRD.docx) | [User guide](docs/USER-GUIDE.md) | [Case study](docs/case-study.md)
+Live demo:[GitHub Pages link](https://anandaasure.github.io/quiet-pager-alert-fatigue-demo) | [PRD](docs/Quiet-Pager-PRD.docx) | [User guide](docs/USER-GUIDE.md) | [Case study](docs/case-study.md)
 
 ---
 
@@ -77,7 +77,7 @@ quiet-pager-concept/
 ```
 
 ## How I made this
-I (Ananda Jana) defined the problem, user personas, 9-screen flow, scope boundaries, and product documents. AI coding tools were used to help build the interactive HTML/CSS/JS prototype and draft the supporting documents, and the visual style was inspired by modern mobile UI trends rather than an original visual identity. `[TO FILL: confirm this matches what I did]`
+I (Ananda Jana) defined the problem, user personas, 9-screen flow, scope boundaries, and product documents. AI coding tools were used to help build the interactive HTML/CSS/JS prototype and draft the supporting documents, and the visual style was inspired by modern mobile UI trends rather than an original visual identity. 
 
 ## About me
 Ananda Jana — `[TO FILL: year, school, LinkedIn link]`
